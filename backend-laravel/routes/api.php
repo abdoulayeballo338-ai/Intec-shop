@@ -28,12 +28,17 @@ Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logo
 Route::middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::apiResource('categories', CategorieController::class)->except(['index', 'show'])->parameters(['categories' => 'categorie']);
     Route::apiResource('produits', ProduitController::class)->except(['index', 'show']);
+    Route::get('/admin/clients', [AuthController::class, 'clients']);
+    Route::get('/admin/produits/rupture-stock', [ProduitController::class, 'ruptureStock']);
     Route::patch('/admin/commandes/{id}/statut', [CommandeController::class, 'updateStatut']);
     Route::get('/admin/commandes', [CommandeController::class, 'indexAdmin']);
+    Route::get('/admin/statistiques', [CommandeController::class, 'statistiques']);
     Route::patch('/admin/paiements/{id}/valider', [PaiementController::class, 'valider']);
     Route::get('/admin/paiements', [PaiementController::class, 'indexAdmin']);
 });
 Route::middleware('auth:sanctum')->group(function () {
+    Route::put('/profil', [AuthController::class, 'modifierProfil']);
+    Route::put('/profil/mot-de-passe', [AuthController::class, 'modifierMotDePasse']);
     Route::get('/panier', [PanierController::class, 'index']);
     Route::post('/panier/ajouter', [PanierController::class, 'ajouter']);
     Route::put('/panier/lignes/{ligne}', [PanierController::class, 'modifier']);

@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Commande;
+use App\Models\LigneCommande;
 use App\Models\Panier;
+use App\Models\Paiement;
+use App\Models\Produit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -159,5 +162,39 @@ class CommandeController extends Controller
         }
 
         return response()->json($query->get());
+    }
+
+    public function statistiques()
+    {
+        $commandesParStatut = Commande::query()
+            ->select('statut', DB::raw('COUNT(*) as nombre'))
+            ->groupBy('statut')
+            ->get()
+            ->mapWithKeys(fn ($ligne) => [$ligne->statut => (int) $ligne->nombre]);
+
+        $produitsPlusVendus = LigneCommande::query()
+            ->join('produits', 'produits.id', '=', 'ligne_commandes.produit_id')
+            ->select(
+                'produits.id',
+                'produits.nom',
+                DB::raw('SUM(ligne_commandes.quantite) as quantite_vendue')
+            )
+            ->groupBy('produits.id', 'produits.nom')
+            ->orderByDesc('quantite_vendue')
+            ->limit(5)
+            ->get()
+            ->map(fn ($ligne) => [
+                'id' => (int) $ligne->id,
+                'nom' => $ligne->nom,
+                'quantite_vendue' => (int) $ligne->quantite_vendue,
+            ]);
+
+        return response()->json([
+            'total_commandes' => Commande::count(),
+            'commandes_par_statut' => $commandesParStatut,
+            'chiffre_affaires' => (int) Paiement::where('statut', 'paye')->sum('montant'),
+            'produits_en_rupture' => Produit::where('stock', 0)->count(),
+            'produits_plus_vendus' => $produitsPlusVendus,
+        ]);
     }
 }

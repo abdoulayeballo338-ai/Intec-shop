@@ -65,4 +65,40 @@ class AuthController extends Controller
 
         return response()->json(['message' => 'Déconnecté']);
     }
+
+    public function clients()
+    {
+        return response()->json(User::where('role', 'client')->get());
+    }
+
+    public function modifierProfil(Request $request)
+    {
+        $data = $request->validate([
+            'nom' => 'sometimes|required|string|max:255',
+            'telephone' => 'sometimes|nullable|string|max:20',
+            'adresse' => 'sometimes|nullable|string|max:255',
+        ]);
+
+        $user = $request->user();
+        $user->update($data);
+
+        return response()->json($user);
+    }
+
+    public function modifierMotDePasse(Request $request)
+    {
+        $data = $request->validate([
+            'ancien_mot_de_passe' => 'required|string',
+            'nouveau_mot_de_passe' => 'required|string|min:8',
+        ]);
+
+        $user = $request->user();
+        if (! Hash::check($data['ancien_mot_de_passe'], $user->password)) {
+            return response()->json(['message' => 'Ancien mot de passe incorrect'], 422);
+        }
+
+        $user->update(['password' => Hash::make($data['nouveau_mot_de_passe'])]);
+
+        return response()->json(['message' => 'Mot de passe modifié']);
+    }
 }

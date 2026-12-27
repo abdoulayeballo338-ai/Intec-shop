@@ -3,14 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Produit extends Model
 {
     protected $fillable = [
         'categorie_id', 'reference', 'nom', 'marque',
-        'description', 'caracteristiques_techniques',
-        'prix', 'stock', 'images',
+        'description', 'caracteristiques_techniques', 'caracteristiques',
+        'prix', 'stock', 'images', 'image',
     ];
+
+    protected $appends = ['image_url'];
 
     protected $casts = [
         'images' => 'array',
@@ -31,5 +34,10 @@ class Produit extends Model
     public function lignesCommande()
     {
         return $this->hasMany(LigneCommande::class);
+    }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image ? Storage::disk('public')->url($this->image) : null;
     }
 }
