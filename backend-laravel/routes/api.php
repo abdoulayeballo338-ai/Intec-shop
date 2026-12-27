@@ -30,6 +30,8 @@ Route::middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::apiResource('produits', ProduitController::class)->except(['index', 'show']);
     Route::patch('/admin/commandes/{id}/statut', [CommandeController::class, 'updateStatut']);
     Route::get('/admin/commandes', [CommandeController::class, 'indexAdmin']);
+    Route::patch('/admin/paiements/{id}/valider', [PaiementController::class, 'valider']);
+    Route::get('/admin/paiements', [PaiementController::class, 'indexAdmin']);
 });
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/panier', [PanierController::class, 'index']);

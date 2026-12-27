@@ -55,4 +55,33 @@ class PaiementController extends Controller
 
         return response()->json($commande->paiements()->first());
     }
+        public function valider($id)
+    {
+        $paiement = Paiement::with('commande')->findOrFail($id);
+
+        if ($paiement->statut !== 'en_attente') {
+            return response()->json(['message' => 'Ce paiement a déjà été traité.'], 422);
+        }
+
+        $paiement->update([
+            'statut' => 'paye',
+            'date_paiement' => now(),
+        ]);
+
+        if ($paiement->commande->statut === 'en_attente') {
+            $paiement->commande->update(['statut' => 'confirmee']);
+        }
+
+        return response()->json($paiement->fresh('commande'));
+    }
+        public function indexAdmin(Request $request)
+    {
+        $query = Paiement::with('commande')->latest();
+
+        if ($request->filled('statut')) {
+            $query->where('statut', $request->statut);
+        }
+
+        return response()->json($query->get());
+    }
 }
