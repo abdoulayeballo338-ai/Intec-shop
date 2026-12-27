@@ -7,8 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 class Paiement extends Model
 {
     protected $fillable = [
-        'commande_id', 'montant', 'methode', 'statut',
-        'reference_transaction', 'date_paiement',
+        'commande_id',
+        'mode',
+        'statut',
+        'montant',
+        'reference_transaction',
+        'date_paiement',
     ];
 
     protected $casts = [

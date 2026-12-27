@@ -7,12 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 class Commande extends Model
 {
     protected $fillable = [
-        'user_id', 'reference', 'total', 'statut',
-        'nom_client', 'telephone', 'adresse_livraison',
+        'user_id',
+        'numero',
+        'date_commande',
+        'montant_total',
+        'adresse_livraison',
+        'statut',
     ];
 
     protected $casts = [
-        'total' => 'integer',
+        'montant_total' => 'integer',
+        'date_commande' => 'datetime',
     ];
 
     public function user()
@@ -28,10 +33,10 @@ class Commande extends Model
     public function produits()
     {
         return $this->belongsToMany(Produit::class, 'ligne_commandes')
-            ->withPivot('quantite', 'prix_unitaire')
-            ->withTimestamps();
+            ->withPivot('quantite', 'prix_unitaire');
     }
-        public function paiements()
+
+    public function paiements()
     {
         return $this->hasMany(Paiement::class);
     }
