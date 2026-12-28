@@ -10,7 +10,7 @@ class Produit extends Model
     protected $fillable = [
         'categorie_id', 'reference', 'nom', 'marque',
         'description', 'caracteristiques_techniques', 'caracteristiques',
-        'prix', 'stock', 'images', 'image',
+        'prix', 'stock', 'images', 'image', 'actif',
     ];
 
     protected $appends = ['image_url'];
@@ -19,6 +19,7 @@ class Produit extends Model
         'images' => 'array',
         'prix' => 'integer',
         'stock' => 'integer',
+        'actif' => 'boolean',
     ];
 
     public function categorie()

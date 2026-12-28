@@ -39,6 +39,26 @@ class FonctionnalitesManquantesTest extends TestCase
             ->assertJsonPath('0.id', $rupture->id);
     }
 
+    public function test_le_panier_accepte_les_produits_actifs_et_refuse_les_produits_inactifs(): void
+    {
+        $client = $this->creerUtilisateur('client', 'panier@example.test');
+        $categorie = Categorie::create(['nom' => 'Téléphones']);
+        $actif = $this->creerProduit($categorie, 'TEL-001', 'Disponible', 5);
+        $inactif = $this->creerProduit($categorie, 'TEL-002', 'Indisponible', 5);
+        $inactif->update(['actif' => false]);
+
+        $this->assertTrue($actif->fresh()->actif);
+        $this->assertFalse($inactif->fresh()->actif);
+
+        $this->actingAs($client)
+            ->postJson('/api/panier/ajouter', ['produit_id' => $actif->id])
+            ->assertOk();
+
+        $this->postJson('/api/panier/ajouter', ['produit_id' => $inactif->id])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Produit indisponible');
+    }
+
     public function test_un_client_peut_modifier_son_profil_et_changer_son_mot_de_passe(): void
     {
         $client = $this->creerUtilisateur('client', 'profil@example.test');
