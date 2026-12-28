@@ -373,7 +373,7 @@ fun OrderDetailScreen(state: ShopState, viewModel: ShopViewModel, id: Long, onBa
             } else {
                 Text("Paiement : en attente")
             }
-            if (order.statut == "en_attente" && payment == null) {
+            if (order.statut == "en_attente" && payment?.mode == null) {
                 Button(onClick = { onPayment(order.id) }, modifier = Modifier.fillMaxWidth()) { Text("Choisir un paiement") }
             }
             if (order.statut == "en_attente") {
@@ -409,15 +409,13 @@ fun PaymentScreen(state: ShopState, viewModel: ShopViewModel, id: Long, onBack: 
             }
             Button(
                 onClick = { viewModel.createPayment(id, mode, reference, onBack) },
-                enabled = state.payment == null && !state.loading,
+                enabled = state.payment?.mode == null && !state.loading,
                 modifier = Modifier.fillMaxWidth()
-            ) { Text(if (state.payment != null) "Paiement déjà enregistré" else "Enregistrer le mode de paiement") }
-            state.payment?.let { payment ->
-                Text("Statut backend : ${payment.statut ?: "inconnu"}. Aucun paiement n’a été simulé ni confirmé.")
+            ) { Text(if (state.payment?.mode != null) "Paiement déjà enregistré" else "Enregistrer le mode de paiement") }
             }
         }
     }
-}
+    
 
 @Composable
 fun ProfileScreen(state: ShopState, viewModel: ShopViewModel, onLogout: () -> Unit) {
